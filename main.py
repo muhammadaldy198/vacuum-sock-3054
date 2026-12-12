@@ -9,8 +9,8 @@ LINE_TO_WRITE = "VACUUM_COMPLETE: the robot vacuum finished the hallway wearing 
 
 
 def deposit(path):
-    """Write the line plus its terminating newline, creating /output."""
-    os.makedirs("/output", exist_ok=True)
+    """Write the line plus its terminating newline, creating parent folders."""
+    os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
     with open(path, "w", encoding="utf-8") as stream:
         stream.write(LINE_TO_WRITE + "\n")
 
