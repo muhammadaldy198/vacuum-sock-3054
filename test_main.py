@@ -1,43 +1,38 @@
 # SPDX-License-Identifier: MIT
-"""Checks: one sentence, leading code, closing pivot, caps respected."""
+"""Verify the sock line: shape, caps, and the exact bytes deposited."""
 
-import os
 import re
 import tempfile
+from pathlib import Path
 
 import main
 
-FINAL = (
+EXPECTED = (
     "VACUUM_COMPLETE: the robot vacuum finished the hallway "
     "wearing your left sock."
 )
 
 
-def test_line_shape():
-    line = main.LINE_TO_WRITE
-    assert line == FINAL, line
-    assert re.fullmatch(r"[A-Z0-9_]+: .+\.", line), line
-    assert sum(line.count(c) for c in ".!?") == 1, line
-    words = line.split()
-    assert len(words) <= 25, len(words)
-    assert words[-1] == "sock.", words[-1]
-    assert 1 <= len(line) <= 180, len(line)
-    assert line.strip() == line and line.strip()
+def shape_ok():
+    assert main.TEXT == EXPECTED
+    assert re.fullmatch(r"[A-Z0-9_]+: .+\.", EXPECTED)
+    assert EXPECTED.count(".") + EXPECTED.count("!") + EXPECTED.count("?") == 1
+    parts = EXPECTED.split()
+    assert len(parts) == 11
+    assert parts[-1] == "sock."
+    assert len(EXPECTED) == 78
 
 
-def test_deposit_and_main():
-    with tempfile.TemporaryDirectory() as tmp:
-        path = os.path.join(tmp, "entry.txt")
-        main.deposit(path)
-        with open(path, encoding="utf-8") as stream:
-            assert stream.read() == FINAL + "\n"
+def deposit_ok():
+    with tempfile.TemporaryDirectory() as folder:
+        target = Path(folder) / "nested" / "entry.txt"
+        main.save_entry(target)
+        assert target.read_text(encoding="utf-8") == EXPECTED + "\n"
     main.main()
-    with open("/output/entry.txt", encoding="utf-8") as stream:
-        assert stream.read() == FINAL + "\n"
+    assert Path("/output/entry.txt").read_text(encoding="utf-8") == EXPECTED + "\n"
 
 
 if __name__ == "__main__":
-    test_line_shape()
-    test_deposit_and_main()
-    print("OK", len(FINAL), "chars,", len(FINAL.split()), "words")
-    print("LINE:", FINAL)
+    shape_ok()
+    deposit_ok()
+    print("REDO10_OK", EXPECTED)

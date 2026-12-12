@@ -1,24 +1,19 @@
 # SPDX-License-Identifier: MIT
-"""Deliver the single contest line to the grader's output slot."""
+"""Place the sock line where the grader expects its single row."""
 
-import os
+from pathlib import Path
 
-# One sentence, one deadpan code, funniest word last. The checker in
-# test_main.py pins this exact string and the shape around it.
-LINE_TO_WRITE = "VACUUM_COMPLETE: the robot vacuum finished the hallway wearing your left sock."
-
-
-def deposit(path):
-    """Write the line plus its terminating newline, creating parent folders."""
-    os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
-    with open(path, "w", encoding="utf-8") as stream:
-        stream.write(LINE_TO_WRITE + "\n")
+ENTRY = Path("/output/entry.txt")
+TEXT = "VACUUM_COMPLETE: the robot vacuum finished the hallway wearing your left sock."
 
 
-def main() -> None:
-    # /output is shared on this machine; overwrite deterministically so the
-    # file always holds exactly this program's line, in one terminated row.
-    deposit("/output/entry.txt")
+def save_entry(destination):
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    destination.write_text(TEXT + "\n", encoding="utf-8")
+
+
+def main():
+    save_entry(ENTRY)
 
 
 if __name__ == "__main__":
